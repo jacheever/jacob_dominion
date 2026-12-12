@@ -163,7 +163,6 @@ def play_card(card_name, player):
             if "Merchant" in player.special_conditions:
                 player.buy_power += player.special_conditions.pop("Merchant")
 
-
         case "Gold":
             player.buy_power += 3
 
@@ -368,13 +367,14 @@ def play_card(card_name, player):
         
         case "Vassal":
             player.buy_power += 2
-            card_name = player.draw_card(1, False)
+            card_name = player.draw_card(1, False)[0]
+            message_interface.broadcast_message("Card Discarded: " + card_name)
             if "action" in card_data[card_name]["type"]:
                 query = player.name + f":\n You revealed {card_name} would you like to play it."
                 options = ['yes', 'no']
                 response = get_player_input(query, 1, 1, options, player)
                 if response[0] == 0:
-                    play_card(card_name, player)
+                    play_card(card_name, player) 
             player.discard_pile.append(card_name)
 
         case "Village":
@@ -507,14 +507,14 @@ def main_game_loop():
             message_interface.broadcast_message(f"--- {player.name}'s turn ---")
             player_pass = False
             while(not player_pass):
-                status = "Hand: " + simple_card_to_string(player.hand) + "\nActions: " + str(player.actions)
+                status = "\nHand: " + simple_card_to_string(player.hand) + "\nActions: " + str(player.actions)
                 status += ", Buys: " + str(player.buys) + ", Buy Power: " + str(player.buy_power)
                 query = status + "\nPlease select an option:"
                 options = ["Play_Action", "Buy_Card", "Show_Board", "Play_All_Treasure", "Pass"]
                 response = get_player_input(query, 1, 1, options, player)
                 if (response[0] == 0):
                     if player.actions > 0:
-                        query = ":\nPlease select a card to play"
+                        query = "Please select a card to play"
                         response = get_player_input(query, 0, 1, player.hand, player)
                         card_name = player.hand[response[0]]
                         card_type = card_data[card_name]["type"]
@@ -524,7 +524,7 @@ def main_game_loop():
                         play_card(card_name, player)
                         
                 elif (response[0] == 1): 
-                    query = ":\nPlease select a card to buy"
+                    query = "Please select a card to buy"
                     buy_options = get_cards_under_price(player.buy_power)
                     response = get_player_input(query, 0, 1, buy_options, player)
                     if response:
